@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI Dream Translator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top, #2c3e50 0, #0b0c10 55%, #000000 100%);
+            --accent: #9b59b6;
+            --accent-soft: rgba(155, 89, 182, 0.15);
+            --accent-strong: #e67e22;
+            --card-bg: rgba(20, 24, 35, 0.9);
+            --card-border: rgba(255, 255, 255, 0.07);
+            --text-main: #f7f7ff;
+            --text-muted: #a6accd;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* Artık her boyutta altlı üstlü — iki kolon yok */
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            box-shadow:
+                0 22px 45px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.02);
+            padding: 1.4rem 1.5rem;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -30%;
+            background: radial-gradient(circle at top left, rgba(155, 89, 182, 0.12), transparent 55%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: var(--accent-soft);
+            border: 1px solid rgba(155, 89, 182, 0.5);
+            color: var(--accent-strong);
+            margin-bottom: 0.7rem;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin: 0;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.03em;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            max-width: 28rem;
+            line-height: 1.5;
+            margin-bottom: 1.6rem;
+        }
+
+        .field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .field-extra {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .field-input,
+        textarea {
+            width: 100%;
+            font: inherit;
+            color: var(--text-main);
+            background: rgba(10, 12, 20, 0.9);
+            border-radius: 12px;
+            padding: 0.65rem 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.08s ease;
+        }
+
+        .field-input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(155, 89, 182, 0.3);
+            background: rgba(10, 12, 20, 1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .row-inline {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .row-inline > * {
+            flex: 1;
+        }
+
+        .row-inline > .field-inline-small {
+            flex: 0 0 110px;
+        }
+
+        button {
+            cursor: pointer;
+            font: inherit;
+            border-radius: 999px;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #ffffff;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            margin-top: 0.4rem;
+            box-shadow:
+                0 12px 25px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow:
+                0 16px 35px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        button:active {
+            transform: translateY(0px) scale(0.98);
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        .status-line {
+            min-height: 1.1rem;
+            margin-top: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .status-line.error {
+            color: var(--danger);
+        }
+
+        .status-line.success {
+            color: var(--success);
+        }
+
+        .status-line .dot-pulse {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--accent-strong);
+            margin-right: 0.35rem;
+            position: relative;
+            animation: pulse 0.9s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.9); opacity: 0.3; }
+        }
+
+        .status-line .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-top-color: var(--accent-strong);
+            animation: spin 0.7s linear infinite;
+            margin-right: 0.3rem;
+            vertical-align: -2px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-title {
+            font-size: 0.85rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .result-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .pill {
+            border-radius: 999px;
+            padding: 0.15rem 0.7rem;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .pill-strong {
+            color: var(--accent-strong);
+            border-color: rgba(230, 126, 34, 0.4);
+            background: rgba(230, 126, 34, 0.12);
+        }
+
+        .result-box {
+            background: rgba(5, 8, 15, 0.95);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 1rem 0.9rem;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            line-height: 1.55;
+            white-space: pre-wrap;
+            max-height: 360px;
+            overflow-y: auto;
+            display: block;
+        }
+        
+        .result-box.has-content {
+            padding-top: 0.6rem;
+            display: block;
+        }
+        
+        .result-box:not(.has-content) {
+            padding-top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .result-box:not(.has-content) .result-placeholder {
+            margin-top: 0;
+            padding-top: 0;
+            width: 100%;
+        }
+        
+        .result-box:not(.has-content) .result-placeholder p:first-child {
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .result-placeholder {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: block;
+        }
+
+        .result-placeholder p {
+            margin: 0.25rem 0;
+        }
+
+        .result-placeholder p:first-child {
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .branding {
+            margin-top: 1.7rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .branding span {
+            opacity: 0.7;
+        }
+
+        .chip {
+            padding: 0.1rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        @media (max-width: 879px) {
+            .branding {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- TOP: FORM CARD -->
+    <section class="card">
+        <div class="card-inner">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                AI Dream Translator · Azure + Gemini
+            </div>
+            <h1>Translate your dream into insight</h1>
+            <p class="subtitle">
+                Type your dream and let the cloud backend on Azure call Gemini to
+                generate a symbolic, psychology-inspired interpretation in English.
+            </p>
+
+            <div class="field-row">
+                <label class="field-label" for="dreamText">Your dream</label>
+                <textarea id="dreamText" placeholder="Example: Last night I was walking alone in a huge empty airport and kept losing my suitcase..."></textarea>
+                <div class="field-extra">
+                    The text will be sent to the ASP.NET Web API, stored in Azure SQL, and interpreted by Gemini 2.0 Flash.
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="row-inline">
+                    <button id="analyzeBtn">
+                        <span class="btn-icon">✨</span>
+                        <span>Analyze Dream</span>
+                    </button>
+                </div>
+                <div id="statusLine" class="status-line">
+                    Ready. Type a dream and click <strong>Analyze</strong>.
+                </div>
+            </div>
+
+            <div class="branding">
+                <span>Backend: ASP.NET Core Web API · Azure SQL · Gemini 2.0 Flash</span>
+                <span class="chip">Cloud Computing Project</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- BOTTOM: RESULT CARD -->
+    <section class="card">
+        <div class="card-inner">
+            <div class="result-title">Latest Interpretation</div>
+            <div id="resultMeta" class="result-meta">
+                <span class="pill pill-strong">No dream yet</span>
+                <span class="pill">Model: &mdash;</span>
+            </div>
+            <div id="resultBox" class="result-box">
+                <div class="result-placeholder">
+                    <p>When you send a dream, the interpretation will appear here.</p>
+                    <p>Behind the scenes, this demo will:</p>
+                    <p>
+                        • Store your dream in <strong>Azure SQL Database</strong>.<br>
+                        • Call <strong>Gemini 2.0 Flash</strong> via an ASP.NET Core Web API.<br>
+                        • Save both the dream text and the AI interpretation, and return them as JSON.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    const API_BASE_URL = "https://dreamtranslator-api-cgg3ewbme0c3gvfj.polandcentral-01.azurewebsites.net";
+
+    const dreamTextInput = document.getElementById("dreamText");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusLine = document.getElementById("statusLine");
+    const resultBox = document.getElementById("resultBox");
+    const resultMeta = document.getElementById("resultMeta");
+
+    // Sabit kullanıcı ID'si (UI'dan kaldırdık ama API'ye hâlâ 1 gönderiyoruz)
+    const FIXED_USER_ID = 1;
+
+    function setStatus(text, type) {
+        statusLine.className = "status-line";
+        if (type === "error") {
+            statusLine.classList.add("error");
+            statusLine.innerHTML = `<span class="dot-pulse"></span>${text}`;
+        } else if (type === "success") {
+            statusLine.classList.add("success");
+            statusLine.innerHTML = `<span class="dot-pulse"></span>${text}`;
+        } else if (type === "loading") {
+            statusLine.className = "status-line";
+            statusLine.innerHTML = `<span class="spinner"></span>${text}`;
+        } else {
+            statusLine.innerHTML = text;
+        }
+    }
+
+    async function analyzeDream() {
+        const dreamText = dreamTextInput.value.trim();
+
+        if (!dreamText) {
+            setStatus("Please write your dream before sending.", "error");
+            return;
+        }
+
+        analyzeBtn.disabled = true;
+        setStatus("Sending your dream to the cloud backend...", "loading");
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/Dreams`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userId: FIXED_USER_ID,
+                    dreamText: dreamText
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                const errMsg = (data && data.title) || JSON.stringify(data);
+                setStatus("Request failed: " + errMsg, "error");
+                return;
+            }
+
+            // Update result panel
+            const createdAt = data.createdAt || data.CreatedAt || null;
+            const modelName = data.modelName || data.ModelName || "gemini-2.0-flash";
+            const interpretationText =
+                data.interpretationText || data.InterpretationText || "No interpretation text found.";
+
+            resultMeta.innerHTML = `
+                <span class="pill pill-strong">Dream #${data.dreamId ?? data.DreamId}</span>
+                <span class="pill">User: ${data.userId ?? data.UserId ?? FIXED_USER_ID}</span>
+                <span class="pill">Model: ${modelName}</span>
+                ${
+                    createdAt
+                        ? `<span class="pill">Created: ${new Date(createdAt).toLocaleString()}</span>`
+                        : ""
+                }
+            `;
+
+            resultBox.textContent = interpretationText;
+            resultBox.classList.add("has-content");
+
+            setStatus("Dream analyzed successfully.", "success");
+        } catch (err) {
+            console.error(err);
+            setStatus("Network or server error. Check if the API is running.", "error");
+        } finally {
+            analyzeBtn.disabled = false;
+        }
+    }
+
+    analyzeBtn.addEventListener("click", analyzeDream);
+
+    // Enter + Ctrl+Enter davranışı
+    dreamTextInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+            analyzeDream();
+        }
+    });
+</script>
+</body>
+</html>

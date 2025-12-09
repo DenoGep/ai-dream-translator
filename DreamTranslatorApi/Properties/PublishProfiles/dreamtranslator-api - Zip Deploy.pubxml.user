@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Bu dosya, Web projenizin yayımlama/paket işlemi tarafından kullanılıyor. MSBuild dosyasını düzenleyerek
+bu işlemin davranışını düzenleyebilirsiniz. Bununla ilgili daha fazla bilgi edinmek için https://go.microsoft.com/fwlink/?LinkID=208121 adresini ziyaret edin. 
+-->
+<Project>
+  <PropertyGroup>
+    <TimeStampOfAssociatedLegacyPublishXmlFile />
+    <History>True|2025-12-05T14:58:26.6234553Z||;True|2025-12-05T16:53:15.2271769+03:00||;True|2025-12-05T16:48:29.9333373+03:00||;True|2025-12-04T21:38:39.1212196+03:00||;True|2025-12-04T20:35:08.2609018+03:00||;True|2025-12-04T20:31:30.0236112+03:00||;False|2025-12-04T20:02:50.7553211+03:00||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>

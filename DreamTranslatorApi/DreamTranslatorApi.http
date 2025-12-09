@@ -1,0 +1,6 @@
+@DreamTranslatorApi_HostAddress = http://localhost:5299
+
+GET {{DreamTranslatorApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
